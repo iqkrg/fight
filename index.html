@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Место №4: Файт</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0a18}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;image-rendering:pixelated}
+#rot{display:none;position:fixed;inset:0;background:var(--bg);color:#ffd86b;font:14px 'Press Start 2P',monospace;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:2;z-index:5}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#fs{position:fixed;top:6px;right:6px;z-index:4;width:38px;height:38px;border:2px solid #ffd86b;border-radius:8px;background:rgba(14,10,24,.6);color:#ffd86b;font:18px monospace;line-height:30px;padding:0;opacity:.75}
+#fs.on{opacity:.35}
+#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd86b;font:12px 'Press Start 2P',monospace}
+</style></head><body>
+<canvas id="cv"></canvas><button id="fs" title="На весь экран" aria-label="На весь экран">⛶</button><div id="ld">загрузка…</div><div id="rot">ПОВЕРНИ ТЕЛЕФОН<br><span style="color:#fff;font-size:10px">драка идёт горизонтально</span></div>
+<script src="peerjs.min.js"></script>
+<script src="fight.js"></script>
+<script src="net.js"></script>
+<script>
+(function(){const b=document.getElementById('fs'),d=document.documentElement;
+const can=d.requestFullscreen||d.webkitRequestFullscreen;const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function upd(){b.classList.toggle('on',!!isFs());b.textContent=isFs()?'✕':'⛶';setTimeout(()=>dispatchEvent(new Event('resize')),60)}
+b.addEventListener('click',e=>{e.stopPropagation();if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ if(can){const r=can.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});}
+ else{window.scrollTo(0,1);const t=document.createElement('div');t.textContent='На iPhone: «Поделиться» → «На экран Домой», игра откроется на весь экран';t.style.cssText='position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:6;background:#1a1222;color:#ffd86b;border:2px solid #ffd86b;border-radius:8px;padding:10px 14px;font:10px \'Press Start 2P\',monospace;line-height:1.8;max-width:80vw;text-align:center';document.body.appendChild(t);setTimeout(()=>t.remove(),4500)}});
+['touchstart','pointerdown','mousedown'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
+document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);})();
+</script>
+</body></html>
