@@ -36,7 +36,7 @@ let conn=null,peer=null,status='',lastRecv=0,rtt=0,desync=false;
 let M=null;           // текущий матч
 const HASHES=new Map();
 function startMatch(mid,sd,a,b,delay){
-  M={mid,simT:0,acc:0,D:delay,loc:new Map(),rem:new Map(),remMax:-1,stall:0};
+  M={mid,simT:0,acc:0,lastAdv:performance.now(),D:delay,loc:new Map(),rem:new Map(),remMax:-1,stall:0};
   for(let t=0;t<delay;t++){M.loc.set(t,0);M.rem.set(t,0)}M.remMax=delay-1;
   seed=sd|0;HASHES.clear();desync=false;F.side=HOST?0:1;F.on=true;F.begin(a,b);hideUI();
 }
@@ -53,7 +53,7 @@ function frame(dt){
     const ahead=M.remMax-M.simT; // насколько соперник впереди нас
     if(M.acc<DT&&!(ahead>M.D+2&&n<2))break;
     if(!M.rem.has(M.simT)){M.stall++;if(M.acc>DT*3)M.acc=DT*3;break}
-    step();M.acc=Math.max(0,M.acc-DT);n++;
+    step();M.acc=Math.max(0,M.acc-DT);n++;M.lastAdv=performance.now();
   }
   send();
 }
@@ -93,11 +93,12 @@ window.NET={frame,
     const ok=conn&&conn.open&&performance.now()-lastRecv<2000;
     let s=ok?'ОНЛАЙН '+Math.round(rtt)+' мс':'НЕТ СВЯЗИ…';if(M&&M.stall&&ok&&performance.now()-lastRecv<2000){}
     if(desync)s+=' · РАССИНХРОН';
+    if(M&&F.scene==='fight'&&performance.now()-M.lastAdv>800){cx.fillStyle='rgba(10,6,20,.75)';cx.fillRect(0,300,960,44);cx.textAlign='center';cx.font='11px "Press Start 2P",monospace';cx.fillStyle='#ffd86b';cx.fillText(ok?'Ждём соперника… (у него тормозит связь или свернул игру)':'Нет связи с соперником…',480,328);cx.textAlign='left';cx.font='8px "Press Start 2P",monospace'}
     cx.fillStyle='#000';cx.fillText(s,8,534);cx.fillStyle=ok?(desync?'#ffb14a':'#7fe08a'):'#ff6b6b';cx.fillText(s,7,533);
     if(F.scene==='menu'){const txt=S.pick<0?'Выбери бойца и жми «В БОЙ!»':R&&R.pick>=0?'Начинаем…':'Ждём выбор соперника…';
       cx.textAlign='center';cx.font='10px "Press Start 2P",monospace';cx.fillStyle='#000';cx.fillText(txt,481,186);cx.fillStyle='#ffd86b';cx.fillText(txt,480,185);
       if(R&&R.pick>=0){const n='Соперник: '+(F.roster[R.pick]?F.roster[R.pick].name:'?');cx.fillStyle='#fff';cx.fillText(n,480,205)}}
-    if(F.scene==='over'&&S.rm===S.mid){cx.textAlign='center';cx.font='9px "Press Start 2P",monospace';cx.fillStyle='#ffd86b';cx.fillText(R&&R.rm===S.mid?'Начинаем…':'Ждём соперника…',480,372)}
+    if(F.scene==='over'&&S.rm===S.mid){cx.textAlign='center';cx.font='9px "Press Start 2P",monospace';cx.fillStyle='#ffd86b';cx.fillText(R&&R.rm===S.mid?"Начинаем…":"Ждём соперника…",480,526)}
     cx.restore()},
   get state(){return{S,M:M&&{simT:M.simT,D:M.D,stall:M.stall,remMax:M.remMax},rtt,desync,open:!!(conn&&conn.open),hash:M?F.hash():0,scene:F.scene}}
 };
